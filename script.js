@@ -4,6 +4,8 @@ const compassArtwork = document.querySelector(".compass-artwork");
 const compassTrigger = document.querySelector(".clock-trigger");
 const glassesTrigger = document.querySelector(".glasses-trigger");
 const sceneTrigger = document.querySelector(".scene-trigger");
+const exitTrigger = document.querySelector(".exit-trigger");
+const streetPathTrigger = document.querySelector(".street-path-trigger");
 const pathTrigger = document.querySelector(".path-trigger");
 
 image?.classList.remove("is-entering");
@@ -53,6 +55,18 @@ const transitionScene = (updateScene) => {
 if (sceneTrigger) {
   sceneTrigger.addEventListener("click", () => {
     transitionScene(() => document.body.classList.add("scene-rest"));
+  });
+}
+
+if (exitTrigger) {
+  exitTrigger.addEventListener("click", () => {
+    transitionScene(() => document.body.classList.add("scene-street"));
+  });
+}
+
+if (streetPathTrigger) {
+  streetPathTrigger.addEventListener("click", () => {
+    transitionScene(() => document.body.classList.remove("scene-street"));
   });
 }
 

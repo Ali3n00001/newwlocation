@@ -73,6 +73,56 @@ body {
   transform: scale(1.12);
 }
 
+.exit-trigger {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  border: 0;
+  background-color: transparent;
+  clip-path: inset(0 78.6% 56.4% 0);
+  cursor: pointer;
+  transform-origin: top left;
+  transition: transform 180ms ease;
+}
+
+.exit-backing,
+.exit-artwork {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+}
+
+.exit-backing {
+  z-index: 0;
+  background-color: #fff;
+  -webkit-mask-image: url("animation/Exit scene 1.png");
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-image: url("animation/Exit scene 1.png");
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  filter: drop-shadow(0 0 10px #fff);
+}
+
+.exit-artwork {
+  z-index: 1;
+  background-image: url("animation/Exit scene 1.png");
+}
+
+.exit-trigger:hover {
+  transform: scale(1.12);
+}
+
+.exit-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
 .scene-transition {
   position: fixed;
   inset: 0;
@@ -91,8 +141,78 @@ body.scene-rest {
   background-image: url("animation/Garden rest.png");
 }
 
-body.scene-rest .scene-trigger {
+body.scene-street {
+  background-image: url("animation/street 1.png");
+}
+
+body.scene-rest .scene-trigger,
+body.scene-street .scene-trigger,
+body.scene-rest .exit-trigger,
+body.scene-street .exit-trigger {
   display: none;
+}
+
+.street-path-trigger {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  border: 0;
+  background-color: transparent;
+  background-image: url("animation/Back to Garden default path.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  clip-path: inset(77.6% 25.2% 0 51.2%);
+  cursor: pointer;
+  transform-origin: 63% 89%;
+  transition: transform 180ms ease;
+}
+
+.street-path-trigger:hover {
+  transform: scale(1.12);
+}
+
+.street-path-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+body.scene-street .street-path-trigger {
+  display: block;
+}
+
+.mailbox-trigger {
+  position: fixed;
+  left: 2.2vw;
+  bottom: 0;
+  z-index: 4;
+  display: none;
+  width: 37.5vw;
+  height: 79vh;
+  border: 0;
+  background-color: transparent;
+  background-image: url("animation/Mailbox.png");
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  clip-path: inset(9% 21.3% 0 11%);
+  cursor: pointer;
+  transform-origin: 45% 56%;
+  transition: transform 180ms ease;
+}
+
+.mailbox-trigger:hover {
+  transform: scale(1.12);
+}
+
+.mailbox-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+body.scene-street .mailbox-trigger {
+  display: block;
 }
 
 .path-trigger {
@@ -120,6 +240,10 @@ body.scene-rest .scene-trigger {
 
 body.scene-rest .path-trigger {
   display: block;
+}
+
+body.scene-street .path-trigger {
+  display: none;
 }
 
 h2 {
@@ -312,6 +436,18 @@ img {
   }
 
   .bench-hover {
+    transition: none;
+  }
+
+  .exit-trigger {
+    transition: none;
+  }
+
+  .street-path-trigger {
+    transition: none;
+  }
+
+  .mailbox-trigger {
     transition: none;
   }
 

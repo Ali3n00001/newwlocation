@@ -148,8 +148,32 @@ body.scene-rest {
   background-image: url("animation/Garden rest.png");
 }
 
+body.scene-rest.vision-activated {
+  background-image:
+    linear-gradient(rgba(38, 118, 226, 0.18), rgba(38, 118, 226, 0.18)),
+    url("animation/Garden rest vision activated.png");
+  background-size: 100% 100%, cover;
+}
+
+body.scene-rest.vision-activated img,
+body.scene-rest.vision-activated .path-trigger {
+  filter: brightness(0.92) sepia(1) hue-rotate(175deg) saturate(2);
+}
+
 body.scene-street {
   background-image: url("animation/street 1.png");
+}
+
+body.scene-street.vision-activated {
+  background-image:
+    linear-gradient(rgba(38, 118, 226, 0.18), rgba(38, 118, 226, 0.18)),
+    url("animation/street 1 vision activated.png");
+  background-size: 100% 100%, cover;
+}
+
+body.scene-street.vision-activated .street-path-trigger,
+body.scene-street.vision-activated .mailbox-trigger {
+  filter: brightness(0.92) sepia(1) hue-rotate(175deg) saturate(2);
 }
 
 body.vision-activated .scene-trigger {
@@ -314,7 +338,7 @@ img {
   opacity: 0;
   transform: translateY(120vh) scale(0.85);
   will-change: transform, opacity;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .left-controls {

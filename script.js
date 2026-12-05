@@ -29,14 +29,11 @@ if (image && glassesTrigger) {
   });
 
   glassesTrigger.addEventListener("click", () => {
-    const isGardenDefault =
-      !document.body.classList.contains("scene-rest") &&
-      !document.body.classList.contains("scene-street") &&
-      !document.body.classList.contains("scene-changing");
+    const canActivateVision = !document.body.classList.contains("scene-changing");
     const isVisionActive =
       document.body.classList.contains("vision-activated") || activateVisionAfterAnimation;
 
-    activateVisionAfterAnimation = isGardenDefault && !isVisionActive;
+    activateVisionAfterAnimation = canActivateVision && !isVisionActive;
     if (!activateVisionAfterAnimation) {
       document.body.classList.remove("vision-activated");
     }

@@ -30,11 +30,25 @@
   </div>
 
   <main>
-    <img class="artwork" src="animation/37570 copy.png" alt="Two hands holding a pair of glasses">
+    <video class="artwork" muted playsinline preload="auto" aria-label="Two hands holding a pair of glasses">
+      <source src="animation/activision animation 2.mp4" type="video/mp4">
+    </video>
   </main>
   <img class="bottom-artwork" src="animation/37570 copy 2.png" alt="Two hands reaching toward each other">
   <img class="compass-artwork" src="animation/37577 copy.png" alt="" aria-hidden="true">
   <div class="scene-transition" aria-hidden="true"></div>
+  <svg class="video-filters" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="green-screen-key" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          1 -2 1 0 1
+        "/>
+      </filter>
+    </defs>
+  </svg>
 
 
   <script src="script.js"></script>

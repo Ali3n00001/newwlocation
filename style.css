@@ -335,6 +335,9 @@ img {
 .artwork {
   max-width: min(80vw, 1200px);
   max-height: 70vh;
+  border: 0;
+  background: transparent;
+  object-fit: contain;
   opacity: 0;
   transform: translateY(120vh) scale(0.85);
   will-change: transform, opacity;
@@ -405,6 +408,20 @@ img {
 
 .artwork.is-entering {
   animation: artwork-reveal 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.artwork.is-playing {
+  opacity: 1;
+  transform: none;
+  animation: none;
+  filter: url("#green-screen-key");
+}
+
+.video-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
 .bottom-artwork {

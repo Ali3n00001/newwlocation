@@ -1,4 +1,4 @@
-const image = document.querySelector(".artwork");
+const artwork = document.querySelector(".artwork");
 const bottomArtwork = document.querySelector(".bottom-artwork");
 const compassArtwork = document.querySelector(".compass-artwork");
 const compassTrigger = document.querySelector(".clock-trigger");
@@ -9,24 +9,43 @@ const streetPathTrigger = document.querySelector(".street-path-trigger");
 const pathTrigger = document.querySelector(".path-trigger");
 
 let activateVisionAfterAnimation = false;
+let glassesPlaybackId = 0;
 
-image?.classList.remove("is-entering");
+artwork?.classList.remove("is-entering");
+artwork?.classList.remove("is-playing");
 compassArtwork?.classList.remove("is-visible");
 compassTrigger?.setAttribute("aria-pressed", "false");
 
 const replayAnimation = (target) => {
+  if (target.tagName === "VIDEO") {
+    target.classList.remove("is-entering");
+    target.classList.add("is-playing");
+    return;
+  }
+
   target.classList.remove("is-entering");
   void target.offsetWidth;
   target.classList.add("is-entering");
 };
 
-if (image && glassesTrigger) {
-  image.addEventListener("animationend", (event) => {
+if (artwork && glassesTrigger) {
+  artwork.addEventListener("animationend", (event) => {
+    if (artwork.tagName === "VIDEO") return;
     if (event.animationName !== "artwork-reveal" || !activateVisionAfterAnimation) return;
 
     activateVisionAfterAnimation = false;
     document.body.classList.add("vision-activated");
   });
+
+  if (artwork.tagName === "VIDEO") {
+    artwork.addEventListener("ended", () => {
+      artwork.classList.remove("is-playing");
+      if (!activateVisionAfterAnimation) return;
+
+      activateVisionAfterAnimation = false;
+      document.body.classList.add("vision-activated");
+    });
+  }
 
   glassesTrigger.addEventListener("click", () => {
     const canActivateVision = !document.body.classList.contains("scene-changing");
@@ -38,10 +57,31 @@ if (image && glassesTrigger) {
       document.body.classList.remove("vision-activated");
     }
 
-    replayAnimation(image);
+    replayAnimation(artwork);
 
-    if (activateVisionAfterAnimation && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (artwork.tagName === "VIDEO") {
+      const playbackId = ++glassesPlaybackId;
+      artwork.pause();
+      artwork.currentTime = 0;
+      artwork.play().catch((error) => {
+        if (playbackId !== glassesPlaybackId) return;
+
+        console.error("Could not play the glasses animation video.", error);
+        artwork.classList.remove("is-playing");
+        if (!activateVisionAfterAnimation) return;
+
+        activateVisionAfterAnimation = false;
+        document.body.classList.add("vision-activated");
+      });
+    }
+
+    if (
+      activateVisionAfterAnimation &&
+      artwork.tagName !== "VIDEO" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       activateVisionAfterAnimation = false;
+      artwork.classList.remove("is-playing");
       document.body.classList.add("vision-activated");
     }
   });
@@ -71,6 +111,12 @@ const transitionScene = (updateScene) => {
 
   activateVisionAfterAnimation = false;
   document.body.classList.remove("vision-activated");
+  if (artwork?.tagName === "VIDEO") {
+    glassesPlaybackId += 1;
+    artwork.classList.remove("is-playing");
+    artwork.pause();
+    artwork.currentTime = 0;
+  }
   document.body.classList.add("scene-changing");
   const fadeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
   window.setTimeout(() => {

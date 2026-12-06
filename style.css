@@ -185,7 +185,8 @@ body.scene-street.vision-activated {
 }
 
 body.scene-street.vision-activated .street-path-trigger,
-body.scene-street.vision-activated .mailbox-trigger {
+body.scene-street.vision-activated .mailbox-trigger,
+body.scene-hospital.vision-activated .hospital-path-trigger {
   filter: brightness(0.92) sepia(1) hue-rotate(175deg) saturate(2);
 }
 
@@ -588,10 +589,10 @@ body.scene-hospital-building .left-controls {
   left: 50%;
   z-index: 15;
   display: none;
-  width: auto;
-  height: min(42vh, 360px);
-  max-width: min(70vw, 900px);
-  max-height: 42vh;
+  width: min(70vw, 74.67vh, 900px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-width: none;
   background: transparent;
   -webkit-filter: url("#green-screen-key");
   filter: url("#green-screen-key");

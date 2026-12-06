@@ -425,7 +425,7 @@ img {
 
 .artwork.is-playing {
   opacity: 1;
-  transform: scale(1.35);
+  transform: scale(2.1);
   animation: none;
   filter: url("#green-screen-key");
   clip-path: none;

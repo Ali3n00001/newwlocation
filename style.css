@@ -191,6 +191,7 @@ body.scene-hospital.vision-activated .hospital-path-trigger {
 }
 
 body.scene-hospital.vision-activated .hospital-path-trigger {
+  display: none;
   background-image:
     linear-gradient(rgba(38, 118, 226, 0.18), rgba(38, 118, 226, 0.18)),
     url("animation/hospital path.png");

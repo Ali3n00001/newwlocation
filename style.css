@@ -415,7 +415,8 @@ img {
   transform: none;
   animation: none;
   filter: url("#green-screen-key");
-  clip-path: inset(8.5%);
+  -webkit-clip-path: inset(12%);
+  clip-path: inset(12%);
 }
 
 .video-filters {

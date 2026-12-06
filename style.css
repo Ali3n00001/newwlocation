@@ -316,7 +316,6 @@ h3{
 
 main {
   position: relative;
-  z-index: 2;
   flex: 1;
   display: flex;
   justify-content: center;
@@ -328,7 +327,7 @@ main {
 .artwork-window {
   position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 1000;
   width: 100vw;
   height: 100vh;
   overflow: hidden;

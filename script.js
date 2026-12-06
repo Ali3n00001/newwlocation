@@ -6,6 +6,7 @@ const glassesTrigger = document.querySelector(".glasses-trigger");
 const sceneTrigger = document.querySelector(".scene-trigger");
 const exitTrigger = document.querySelector(".exit-trigger");
 const streetPathTrigger = document.querySelector(".street-path-trigger");
+const streetExitTrigger = document.querySelector(".street-exit-trigger");
 const pathTrigger = document.querySelector(".path-trigger");
 
 let activateVisionAfterAnimation = false;
@@ -194,6 +195,15 @@ if (exitTrigger) {
 if (streetPathTrigger) {
   streetPathTrigger.addEventListener("click", () => {
     transitionScene(() => document.body.classList.remove("scene-street"));
+  });
+}
+
+if (streetExitTrigger) {
+  streetExitTrigger.addEventListener("click", () => {
+    transitionScene(() => {
+      document.body.classList.remove("scene-street");
+      document.body.classList.add("scene-hospital");
+    });
   });
 }
 

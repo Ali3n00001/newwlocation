@@ -17,6 +17,7 @@
     <span class="exit-artwork" aria-hidden="true"></span>
   </button>
   <button class="street-path-trigger" type="button" aria-label="Return to Garden Default"></button>
+  <button class="street-exit-trigger" type="button" aria-label="Exit Street 1 and return to Garden Default"></button>
   <button class="mailbox-trigger" type="button" aria-label="Mailbox"></button>
   <button class="path-trigger" type="button" aria-label="Return to the Garden Default scene"></button>
   <div class="left-controls">
@@ -48,6 +49,17 @@
           0 0 1 0 0
           1 -2 1 0 1
         "/>
+      </filter>
+      <filter id="black-background-key" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          1 1 1 0 0
+        "/>
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="8" intercept="0"/>
+        </feComponentTransfer>
       </filter>
     </defs>
   </svg>

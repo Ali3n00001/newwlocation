@@ -164,6 +164,15 @@ body.scene-street {
   background-image: url("animation/street 1.png");
 }
 
+body.scene-hospital {
+  background-image: url("animation/hospital street.png");
+}
+
+body.scene-hospital.vision-activated {
+  background-image: url("animation/hospital street vision activated.png");
+  background-size: cover;
+}
+
 body.scene-street.vision-activated {
   background-image:
     linear-gradient(rgba(38, 118, 226, 0.18), rgba(38, 118, 226, 0.18)),
@@ -196,8 +205,10 @@ body.vision-activated .artwork-trigger img {
 
 body.scene-rest .scene-trigger,
 body.scene-street .scene-trigger,
+body.scene-hospital .scene-trigger,
 body.scene-rest .exit-trigger,
-body.scene-street .exit-trigger {
+body.scene-street .exit-trigger,
+body.scene-hospital .exit-trigger {
   display: none;
 }
 
@@ -229,6 +240,40 @@ body.scene-street .exit-trigger {
 .street-path-trigger:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -4px;
+}
+
+.street-exit-trigger {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 15;
+  display: none;
+  width: max(100vw, 141.6vh);
+  height: max(100vh, 70.62vw);
+  border: 0;
+  background-color: transparent;
+  background-image: url("animation/street 1 exit.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: url("#black-background-key");
+  clip-path: inset(25% 40% 37% 44%);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 180ms ease;
+}
+
+.street-exit-trigger:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.street-exit-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+body.scene-street .street-exit-trigger {
+  display: block;
 }
 
 body.scene-street .street-path-trigger {

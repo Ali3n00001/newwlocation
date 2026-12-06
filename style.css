@@ -588,9 +588,12 @@ body.scene-hospital-building .left-controls {
   left: 50%;
   z-index: 15;
   display: none;
-  width: min(70vw, 900px);
-  max-width: none;
+  width: auto;
+  height: min(42vh, 360px);
+  max-width: min(70vw, 900px);
   max-height: 42vh;
+  background: transparent;
+  -webkit-filter: url("#green-screen-key");
   filter: url("#green-screen-key");
   object-fit: contain;
   pointer-events: none;

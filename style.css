@@ -190,6 +190,19 @@ body.scene-hospital.vision-activated .hospital-path-trigger {
   filter: brightness(0.92) sepia(1) hue-rotate(175deg) saturate(2);
 }
 
+body.scene-hospital.vision-activated .hospital-path-trigger {
+  background-image:
+    linear-gradient(rgba(38, 118, 226, 0.18), rgba(38, 118, 226, 0.18)),
+    url("animation/hospital path.png");
+}
+
+body.scene-hospital.vision-activated .hospital-street-trigger {
+  background-image:
+    linear-gradient(rgba(38, 118, 226, 0.18), rgba(38, 118, 226, 0.18)),
+    url("animation/hospital street back to street 1.png");
+  filter: url("#black-background-key") brightness(0.92) sepia(1) hue-rotate(175deg) saturate(2);
+}
+
 body.vision-activated .scene-trigger {
   background-image:
     linear-gradient(rgba(38, 118, 226, 0.18), rgba(38, 118, 226, 0.18)),

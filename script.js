@@ -10,6 +10,53 @@ const pathTrigger = document.querySelector(".path-trigger");
 
 let activateVisionAfterAnimation = false;
 let glassesPlaybackId = 0;
+let reverseFrameId = 0;
+
+const stopReversePlayback = () => {
+  if (reverseFrameId) cancelAnimationFrame(reverseFrameId);
+  reverseFrameId = 0;
+};
+
+const playVideoInReverse = (playbackId) => {
+  stopReversePlayback();
+  artwork.pause();
+
+  const startReverse = () => {
+    if (playbackId !== glassesPlaybackId || !Number.isFinite(artwork.duration)) return;
+
+    let reverseTime = artwork.currentTime;
+    if (reverseTime <= 0.01) reverseTime = artwork.duration;
+    artwork.currentTime = reverseTime;
+
+    let previousTimestamp;
+    const stepBackward = (timestamp) => {
+      if (playbackId !== glassesPlaybackId) return;
+      if (previousTimestamp === undefined) previousTimestamp = timestamp;
+
+      reverseTime = Math.max(0, reverseTime - (timestamp - previousTimestamp) / 1000);
+      previousTimestamp = timestamp;
+      artwork.currentTime = reverseTime;
+
+      if (reverseTime === 0) {
+        reverseFrameId = 0;
+        artwork.pause();
+        artwork.currentTime = 0;
+        artwork.classList.remove("is-playing");
+        return;
+      }
+
+      reverseFrameId = requestAnimationFrame(stepBackward);
+    };
+
+    reverseFrameId = requestAnimationFrame(stepBackward);
+  };
+
+  if (Number.isFinite(artwork.duration)) {
+    startReverse();
+  } else {
+    artwork.addEventListener("loadedmetadata", startReverse, { once: true });
+  }
+};
 
 artwork?.classList.remove("is-entering");
 artwork?.classList.remove("is-playing");
@@ -61,18 +108,24 @@ if (artwork && glassesTrigger) {
 
     if (artwork.tagName === "VIDEO") {
       const playbackId = ++glassesPlaybackId;
-      artwork.pause();
-      artwork.currentTime = 0;
-      artwork.play().catch((error) => {
-        if (playbackId !== glassesPlaybackId) return;
+      if (isVisionActive) {
+        playVideoInReverse(playbackId);
+      } else {
+        stopReversePlayback();
+        artwork.pause();
+        artwork.playbackRate = 1;
+        artwork.currentTime = 0;
+        artwork.play().catch((error) => {
+          if (playbackId !== glassesPlaybackId) return;
 
-        console.error("Could not play the glasses animation video.", error);
-        artwork.classList.remove("is-playing");
-        if (!activateVisionAfterAnimation) return;
+          console.error("Could not play the glasses animation video.", error);
+          artwork.classList.remove("is-playing");
+          if (!activateVisionAfterAnimation) return;
 
-        activateVisionAfterAnimation = false;
-        document.body.classList.add("vision-activated");
-      });
+          activateVisionAfterAnimation = false;
+          document.body.classList.add("vision-activated");
+        });
+      }
     }
 
     if (
@@ -113,6 +166,7 @@ const transitionScene = (updateScene) => {
   document.body.classList.remove("vision-activated");
   if (artwork?.tagName === "VIDEO") {
     glassesPlaybackId += 1;
+    stopReversePlayback();
     artwork.classList.remove("is-playing");
     artwork.pause();
     artwork.currentTime = 0;

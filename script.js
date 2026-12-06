@@ -1,17 +1,21 @@
 const artwork = document.querySelector(".artwork");
 const bottomArtwork = document.querySelector(".bottom-artwork");
 const compassArtwork = document.querySelector(".compass-artwork");
+const hospitalDialogue = document.querySelector(".hospital-dialogue");
 const compassTrigger = document.querySelector(".clock-trigger");
 const glassesTrigger = document.querySelector(".glasses-trigger");
 const sceneTrigger = document.querySelector(".scene-trigger");
 const exitTrigger = document.querySelector(".exit-trigger");
 const streetPathTrigger = document.querySelector(".street-path-trigger");
 const streetExitTrigger = document.querySelector(".street-exit-trigger");
+const hospitalStreetTrigger = document.querySelector(".hospital-street-trigger");
+const hospitalPathTrigger = document.querySelector(".hospital-path-trigger");
 const pathTrigger = document.querySelector(".path-trigger");
 
 let activateVisionAfterAnimation = false;
 let glassesPlaybackId = 0;
 let reverseFrameId = 0;
+let hospitalDialogueTimeout = 0;
 
 const stopReversePlayback = () => {
   if (reverseFrameId) cancelAnimationFrame(reverseFrameId);
@@ -160,9 +164,24 @@ if (bottomArtwork) {
   });
 }
 
+hospitalDialogue?.addEventListener("ended", () => {
+  hospitalDialogue.classList.remove("is-visible");
+});
+
+const stopHospitalDialogue = () => {
+  if (hospitalDialogueTimeout) {
+    window.clearTimeout(hospitalDialogueTimeout);
+    hospitalDialogueTimeout = 0;
+  }
+  hospitalDialogue?.pause();
+  if (hospitalDialogue) hospitalDialogue.controls = false;
+  hospitalDialogue?.classList.remove("is-visible");
+};
+
 const transitionScene = (updateScene) => {
   if (document.body.classList.contains("scene-changing")) return;
 
+  stopHospitalDialogue();
   activateVisionAfterAnimation = false;
   document.body.classList.remove("vision-activated");
   if (artwork?.tagName === "VIDEO") {
@@ -203,6 +222,37 @@ if (streetExitTrigger) {
     transitionScene(() => {
       document.body.classList.remove("scene-street");
       document.body.classList.add("scene-hospital");
+    });
+  });
+}
+
+if (hospitalStreetTrigger) {
+  hospitalStreetTrigger.addEventListener("click", () => {
+    transitionScene(() => {
+      document.body.classList.remove("scene-hospital");
+      document.body.classList.add("scene-street");
+    });
+  });
+}
+
+if (hospitalPathTrigger) {
+  hospitalPathTrigger.addEventListener("click", () => {
+    transitionScene(() => {
+      document.body.classList.remove("scene-hospital");
+      document.body.classList.add("scene-hospital-building");
+      hospitalDialogueTimeout = window.setTimeout(() => {
+        hospitalDialogueTimeout = 0;
+        if (!hospitalDialogue || !document.body.classList.contains("scene-hospital-building")) return;
+
+        hospitalDialogue.currentTime = 0;
+        hospitalDialogue.classList.add("is-visible");
+        hospitalDialogue.play().catch((error) => {
+          if (!document.body.classList.contains("scene-hospital-building")) return;
+
+          console.error("Could not play the hospital dialogue video.", error);
+          hospitalDialogue.controls = true;
+        });
+      }, 2000);
     });
   });
 }

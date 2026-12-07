@@ -3,6 +3,7 @@ const bottomArtwork = document.querySelector(".bottom-artwork");
 const introScreen = document.querySelector(".intro-screen");
 const introVideos = document.querySelectorAll(".intro-video");
 const introCompass = document.querySelector(".intro-compass");
+const backgroundAudio = document.querySelector(".background-audio");
 const compassAnimation = document.querySelector(".compass-animation");
 const hospitalDialogue = document.querySelector(".hospital-dialogue");
 const hospitalDialogueFrame = document.querySelector(".hospital-dialogue-frame");
@@ -21,6 +22,35 @@ let glassesPlaybackId = 0;
 let reverseFrameId = 0;
 let hospitalDialogueTimeout = 0;
 
+let backgroundAudioStarted = false;
+let waitingForAudioGesture = false;
+const startBackgroundAudio = () => {
+  if (!backgroundAudio || backgroundAudioStarted) return;
+
+  backgroundAudio.loop = true;
+  backgroundAudio.play().then(() => {
+    backgroundAudioStarted = true;
+  }).catch((error) => {
+    if (error.name === "NotAllowedError") {
+      if (waitingForAudioGesture) return;
+
+      waitingForAudioGesture = true;
+      console.warn("Background audio autoplay was blocked; it will retry after user interaction.");
+      const resumeAudio = () => {
+        waitingForAudioGesture = false;
+        document.removeEventListener("pointerdown", resumeAudio);
+        document.removeEventListener("keydown", resumeAudio);
+        startBackgroundAudio();
+      };
+      document.addEventListener("pointerdown", resumeAudio, { once: true });
+      document.addEventListener("keydown", resumeAudio, { once: true });
+      return;
+    }
+
+    console.error("Could not play the background audio.", error);
+  });
+};
+
 if (introScreen && introVideos.length) {
   const fadeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
 
@@ -28,6 +58,7 @@ if (introScreen && introVideos.length) {
     const video = introVideos[index];
     if (!video) {
       introScreen.classList.add("is-finished");
+      startBackgroundAudio();
       return;
     }
 

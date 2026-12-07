@@ -1,5 +1,8 @@
 const artwork = document.querySelector(".artwork");
 const bottomArtwork = document.querySelector(".bottom-artwork");
+const introScreen = document.querySelector(".intro-screen");
+const introVideos = document.querySelectorAll(".intro-video");
+const introCompass = document.querySelector(".intro-compass");
 const compassAnimation = document.querySelector(".compass-animation");
 const hospitalDialogue = document.querySelector(".hospital-dialogue");
 const hospitalDialogueFrame = document.querySelector(".hospital-dialogue-frame");
@@ -17,6 +20,42 @@ let activateVisionAfterAnimation = false;
 let glassesPlaybackId = 0;
 let reverseFrameId = 0;
 let hospitalDialogueTimeout = 0;
+
+if (introScreen && introVideos.length) {
+  const fadeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+
+  const playIntro = (index) => {
+    const video = introVideos[index];
+    if (!video) {
+      introScreen.classList.add("is-finished");
+      return;
+    }
+
+    video.loop = true;
+    video.play().then(() => {
+      video.classList.add("is-visible");
+      if (index === 1) introCompass?.classList.add("is-visible");
+      window.setTimeout(() => {
+        video.classList.remove("is-visible");
+        if (index === 1) introCompass?.classList.add("is-fading-out");
+        window.setTimeout(() => {
+          if (index === 1) introCompass?.remove();
+          video.pause();
+          video.currentTime = 0;
+          playIntro(index + 1);
+        }, fadeDuration);
+      }, 5000);
+    }).catch((error) => {
+      console.error(`Could not play intro animation ${index + 1}.`, error);
+      window.setTimeout(() => {
+        video.pause();
+        playIntro(index + 1);
+      }, fadeDuration);
+    });
+  };
+
+  playIntro(0);
+}
 
 const stopCompassAnimation = () => {
   if (!compassAnimation) return;

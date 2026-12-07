@@ -164,17 +164,16 @@ if (bottomArtwork) {
   });
 }
 
-hospitalDialogue?.addEventListener("ended", () => {
-  hospitalDialogue.classList.remove("is-visible");
-});
-
 const stopHospitalDialogue = () => {
   if (hospitalDialogueTimeout) {
     window.clearTimeout(hospitalDialogueTimeout);
     hospitalDialogueTimeout = 0;
   }
   hospitalDialogue?.pause();
-  if (hospitalDialogue) hospitalDialogue.controls = false;
+  if (hospitalDialogue) {
+    hospitalDialogue.controls = false;
+    hospitalDialogue.loop = false;
+  }
   hospitalDialogue?.classList.remove("is-visible");
 };
 
@@ -240,19 +239,26 @@ if (hospitalPathTrigger) {
     transitionScene(() => {
       document.body.classList.remove("scene-hospital");
       document.body.classList.add("scene-hospital-building");
+      if (!hospitalDialogue) return;
+
+      hospitalDialogue.currentTime = 0;
+      hospitalDialogue.loop = true;
+      hospitalDialogue.classList.add("is-visible");
+      hospitalDialogue.play().catch((error) => {
+        if (!document.body.classList.contains("scene-hospital-building")) return;
+
+        console.error("Could not play the hospital dialogue video.", error);
+        hospitalDialogue.controls = true;
+      });
+
       hospitalDialogueTimeout = window.setTimeout(() => {
         hospitalDialogueTimeout = 0;
-        if (!hospitalDialogue || !document.body.classList.contains("scene-hospital-building")) return;
-
-        hospitalDialogue.currentTime = 0;
-        hospitalDialogue.classList.add("is-visible");
-        hospitalDialogue.play().catch((error) => {
-          if (!document.body.classList.contains("scene-hospital-building")) return;
-
-          console.error("Could not play the hospital dialogue video.", error);
-          hospitalDialogue.controls = true;
+        if (!document.body.classList.contains("scene-hospital-building")) return;
+        transitionScene(() => {
+          document.body.classList.remove("scene-hospital-building");
+          document.body.classList.add("scene-hospital");
         });
-      }, 2000);
+      }, 4000);
     });
   });
 }

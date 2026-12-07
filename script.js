@@ -1,6 +1,6 @@
 const artwork = document.querySelector(".artwork");
 const bottomArtwork = document.querySelector(".bottom-artwork");
-const compassArtwork = document.querySelector(".compass-artwork");
+const compassAnimation = document.querySelector(".compass-animation");
 const hospitalDialogue = document.querySelector(".hospital-dialogue");
 const hospitalDialogueFrame = document.querySelector(".hospital-dialogue-frame");
 const compassTrigger = document.querySelector(".clock-trigger");
@@ -17,6 +17,15 @@ let activateVisionAfterAnimation = false;
 let glassesPlaybackId = 0;
 let reverseFrameId = 0;
 let hospitalDialogueTimeout = 0;
+
+const stopCompassAnimation = () => {
+  if (!compassAnimation) return;
+
+  compassAnimation.pause();
+  compassAnimation.currentTime = 0;
+  compassAnimation.classList.remove("is-visible");
+  compassTrigger?.setAttribute("aria-pressed", "false");
+};
 
 const stopReversePlayback = () => {
   if (reverseFrameId) cancelAnimationFrame(reverseFrameId);
@@ -66,8 +75,6 @@ const playVideoInReverse = (playbackId) => {
 
 artwork?.classList.remove("is-entering");
 artwork?.classList.remove("is-playing");
-compassArtwork?.classList.remove("is-visible");
-compassTrigger?.setAttribute("aria-pressed", "false");
 
 const replayAnimation = (target) => {
   if (target.tagName === "VIDEO") {
@@ -146,13 +153,6 @@ if (artwork && glassesTrigger) {
   });
 }
 
-if (compassArtwork && compassTrigger) {
-  compassTrigger.addEventListener("click", () => {
-    const isVisible = compassArtwork.classList.toggle("is-visible");
-    compassTrigger.setAttribute("aria-pressed", String(isVisible));
-  });
-}
-
 if (bottomArtwork) {
   const updateBottomArtwork = (event) => {
     const inBottomSection = event.clientY >= window.innerHeight * 0.75;
@@ -162,6 +162,30 @@ if (bottomArtwork) {
   window.addEventListener("pointermove", updateBottomArtwork);
   window.addEventListener("pointerleave", () => {
     bottomArtwork.classList.remove("is-visible");
+  });
+}
+
+if (compassAnimation && compassTrigger) {
+  compassAnimation.loop = true;
+
+  compassTrigger.addEventListener("click", () => {
+    const shouldPlay = !compassAnimation.classList.contains("is-visible");
+    compassAnimation.classList.toggle("is-visible", shouldPlay);
+    compassTrigger.setAttribute("aria-pressed", String(shouldPlay));
+
+    if (!shouldPlay) {
+      compassAnimation.pause();
+      compassAnimation.currentTime = 0;
+      return;
+    }
+
+    compassAnimation.currentTime = 0;
+    compassAnimation.play().catch((error) => {
+      if (!compassAnimation.classList.contains("is-visible")) return;
+
+      console.error("Could not play the compass animation video.", error);
+      stopCompassAnimation();
+    });
   });
 }
 
@@ -181,6 +205,7 @@ const stopHospitalDialogue = () => {
 const transitionScene = (updateScene) => {
   if (document.body.classList.contains("scene-changing")) return;
 
+  stopCompassAnimation();
   stopHospitalDialogue();
   activateVisionAfterAnimation = false;
   document.body.classList.remove("vision-activated");

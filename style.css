@@ -597,26 +597,34 @@ body.scene-hospital-building .left-controls {
   display: none;
 }
 
-.hospital-dialogue {
+.hospital-dialogue-frame {
   position: fixed;
-  bottom: 0;
-  left: 50%;
+  top: 62vh;
+  left: 13vw;
   z-index: 15;
   display: none;
-  width: min(70vw, 74.67vh, 900px);
-  height: auto;
-  aspect-ratio: 16 / 9;
+  width: 68vw;
+  height: 38vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hospital-dialogue-frame.is-visible {
+  display: block;
+}
+
+.hospital-dialogue {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  height: 64.8vw;
   max-width: none;
   background: transparent;
   -webkit-filter: url("#green-screen-key");
   filter: url("#green-screen-key");
   object-fit: contain;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.hospital-dialogue.is-visible {
-  display: block;
+  transform: translate(-52.1%, -29.5%);
 }
 
 .compass-artwork {
@@ -638,6 +646,7 @@ body.scene-hospital-building .left-controls {
 }
 
 .compass-artwork.is-visible {
+  z-index: 11;
   transform: translate(-50%, 8%);
   opacity: 1;
 }

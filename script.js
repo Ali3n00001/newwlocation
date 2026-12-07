@@ -2,6 +2,7 @@ const artwork = document.querySelector(".artwork");
 const bottomArtwork = document.querySelector(".bottom-artwork");
 const compassArtwork = document.querySelector(".compass-artwork");
 const hospitalDialogue = document.querySelector(".hospital-dialogue");
+const hospitalDialogueFrame = document.querySelector(".hospital-dialogue-frame");
 const compassTrigger = document.querySelector(".clock-trigger");
 const glassesTrigger = document.querySelector(".glasses-trigger");
 const sceneTrigger = document.querySelector(".scene-trigger");
@@ -174,7 +175,7 @@ const stopHospitalDialogue = () => {
     hospitalDialogue.controls = false;
     hospitalDialogue.loop = false;
   }
-  hospitalDialogue?.classList.remove("is-visible");
+  hospitalDialogueFrame?.classList.remove("is-visible");
 };
 
 const transitionScene = (updateScene) => {
@@ -243,7 +244,7 @@ if (hospitalPathTrigger) {
 
       hospitalDialogue.currentTime = 0;
       hospitalDialogue.loop = true;
-      hospitalDialogue.classList.add("is-visible");
+      hospitalDialogueFrame?.classList.add("is-visible");
       hospitalDialogue.play().catch((error) => {
         if (!document.body.classList.contains("scene-hospital-building")) return;
 

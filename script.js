@@ -32,7 +32,24 @@ if (introScreen && introVideos.length) {
     }
 
     video.loop = true;
+    let startHandled = false;
+    const startTimeout = window.setTimeout(() => {
+      if (startHandled) return;
+
+      startHandled = true;
+      console.error(`Intro animation ${index + 1} did not start in time.`);
+      video.pause();
+      playIntro(index + 1);
+    }, 3000);
+
     video.play().then(() => {
+      if (startHandled) {
+        video.pause();
+        return;
+      }
+
+      startHandled = true;
+      window.clearTimeout(startTimeout);
       video.classList.add("is-visible");
       if (index === 1) introCompass?.classList.add("is-visible");
       window.setTimeout(() => {
@@ -46,6 +63,10 @@ if (introScreen && introVideos.length) {
         }, fadeDuration);
       }, 5000);
     }).catch((error) => {
+      if (startHandled) return;
+
+      startHandled = true;
+      window.clearTimeout(startTimeout);
       console.error(`Could not play intro animation ${index + 1}.`, error);
       window.setTimeout(() => {
         video.pause();

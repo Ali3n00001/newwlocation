@@ -7,6 +7,9 @@ const backgroundAudio = document.querySelector(".background-audio");
 const compassAnimation = document.querySelector(".compass-animation");
 const hospitalDialogue = document.querySelector(".hospital-dialogue");
 const hospitalDialogueFrame = document.querySelector(".hospital-dialogue-frame");
+const pubEntranceTrigger = document.querySelector(".pub-entrance-trigger");
+const pubAnimation = document.querySelector(".pub-animation");
+const pubAnimationFrame = document.querySelector(".pub-animation-frame");
 const compassTrigger = document.querySelector(".clock-trigger");
 const glassesTrigger = document.querySelector(".glasses-trigger");
 const sceneTrigger = document.querySelector(".scene-trigger");
@@ -21,6 +24,10 @@ let activateVisionAfterAnimation = false;
 let glassesPlaybackId = 0;
 let reverseFrameId = 0;
 let hospitalDialogueTimeout = 0;
+let pubAnimationStartTimeout = 0;
+let pubAnimationEndTimeout = 0;
+let pubAnimationFadeTimeout = 0;
+let pubAnimationRevealTimeout = 0;
 
 let backgroundAudioStarted = false;
 let waitingForAudioGesture = false;
@@ -117,6 +124,73 @@ const stopCompassAnimation = () => {
   compassAnimation.classList.remove("is-visible");
   compassTrigger?.setAttribute("aria-pressed", "false");
 };
+
+const stopPubAnimation = () => {
+  [pubAnimationStartTimeout, pubAnimationEndTimeout, pubAnimationFadeTimeout, pubAnimationRevealTimeout]
+    .forEach((timeout) => {
+      if (timeout) window.clearTimeout(timeout);
+    });
+  pubAnimationStartTimeout = 0;
+  pubAnimationEndTimeout = 0;
+  pubAnimationFadeTimeout = 0;
+  pubAnimationRevealTimeout = 0;
+  pubAnimation?.pause();
+  if (pubAnimation) pubAnimation.loop = false;
+  if (pubAnimation && Number.isFinite(pubAnimation.duration)) {
+    pubAnimation.currentTime = 0;
+  }
+  pubAnimationFrame?.classList.remove("is-visible", "is-fading-out", "is-revealing");
+  if (pubEntranceTrigger) pubEntranceTrigger.disabled = false;
+};
+
+if (pubEntranceTrigger && pubAnimation && pubAnimationFrame) {
+  const pubFadeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+
+  pubEntranceTrigger.addEventListener("click", () => {
+    if (
+      !document.body.classList.contains("scene-rest") ||
+      document.body.classList.contains("scene-changing")
+    ) {
+      return;
+    }
+
+    pubEntranceTrigger.disabled = true;
+    pubAnimation.currentTime = 0;
+    pubAnimation.loop = true;
+    pubAnimationFrame.classList.remove("is-fading-out", "is-revealing");
+    pubAnimationFrame.classList.add("is-visible");
+    pubAnimationStartTimeout = window.setTimeout(() => {
+      console.error("The pub entrance animation did not start in time.");
+      stopPubAnimation();
+    }, 3000);
+
+    pubAnimation.play().then(() => {
+      if (!pubAnimationFrame.classList.contains("is-visible")) {
+        pubAnimation.pause();
+        return;
+      }
+      window.clearTimeout(pubAnimationStartTimeout);
+      pubAnimationStartTimeout = 0;
+      pubAnimationEndTimeout = window.setTimeout(() => {
+        pubAnimationEndTimeout = 0;
+        pubAnimationFrame.classList.add("is-fading-out");
+        pubAnimationFadeTimeout = window.setTimeout(() => {
+          pubAnimationFadeTimeout = 0;
+          pubAnimation.pause();
+          pubAnimation.currentTime = 0;
+          pubAnimation.loop = false;
+          pubAnimationFrame.classList.add("is-revealing");
+          pubAnimationRevealTimeout = window.setTimeout(stopPubAnimation, pubFadeDuration);
+        }, pubFadeDuration);
+      }, 3000);
+    }).catch((error) => {
+      if (!pubAnimationFrame.classList.contains("is-visible")) return;
+
+      console.error("Could not play the pub entrance animation.", error);
+      stopPubAnimation();
+    });
+  });
+}
 
 const stopReversePlayback = () => {
   if (reverseFrameId) cancelAnimationFrame(reverseFrameId);
@@ -296,6 +370,7 @@ const stopHospitalDialogue = () => {
 const transitionScene = (updateScene) => {
   if (document.body.classList.contains("scene-changing")) return;
 
+  stopPubAnimation();
   stopCompassAnimation();
   stopHospitalDialogue();
   activateVisionAfterAnimation = false;
